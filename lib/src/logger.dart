@@ -210,6 +210,12 @@ class Logger extends BaseLogger {
     LogTrace? trace,
     List<String>? additionalTags,
   }) {
+    // Records below the listenable level never reach the log stream,
+    // so skip them before capturing the trace.
+    if (level.compareTo(listenableLevel) < 0) {
+      return;
+    }
+
     _logStreamController.add(LogRecord(
       message: message,
       level: level,
