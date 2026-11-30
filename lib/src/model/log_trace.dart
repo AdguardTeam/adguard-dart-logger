@@ -8,7 +8,7 @@ class LogTrace {
 
   static const _packageName = 'adguard_logger';
 
-  static const _isWeb = bool.fromEnvironment('dart.library.js_interop');
+  static bool get _kIsWeb => const bool.fromEnvironment('dart.library.js_util');
 
   /// Matches a Dart VM stack frame, the same way as [Frame.parseVM].
   static final _vmFrameRegex = RegExp(r'^#\d+\s+(\S.*) \((.+?)((?::\d+){0,2})\)$');
@@ -45,7 +45,7 @@ class LogTrace {
   /// On the web, in the detailed mode, and when the stack has an unknown format,
   /// the whole stack is parsed with [Trace].
   static String _parseStackTrace(StackTrace trace, bool detailed, Iterable<String> ignoredTypes) {
-    if (!detailed && !_isWeb) {
+    if (!detailed && !_kIsWeb) {
       final member = _findVmCallerMember(trace.toString(), ignoredTypes);
       if (member != null) {
         return member;
