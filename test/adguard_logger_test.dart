@@ -43,6 +43,44 @@ void main() {
     });
   });
 
+  group('LogTrace.findVmCallerMember', () {
+    test('returns unknown for a stack without symbolized frames', () {
+      const stackTrace = '''
+*** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+pid: 92771, tid: 6161117184, name DartWorker
+os: macos arch: arm64 comp: no sim: no
+build_id: 'ce8da3bff6dbee3f464aed71edb3d1e1'
+isolate_dso_base: 103210000, vm_dso_base: 103210000
+isolate_instructions: 103220000, vm_instructions: 103214000
+    #00 abs 000000010325c4db virt 000000000004c4db _kDartIsolateSnapshotInstructions+0x3c4db
+    #01 abs 000000010326167f virt 000000000005167f _kDartIsolateSnapshotInstructions+0x4167f''';
+
+      expect(LogTrace.findVmCallerMember(stackTrace, const []), 'unknown');
+    });
+
+    test('returns unknown for an empty stack', () {
+      expect(LogTrace.findVmCallerMember('', const []), 'unknown');
+    });
+
+    test('returns null if all the frames belong to the logger', () {
+      const stackTrace = '''
+#0      new LogTrace.current (package:adguard_logger/src/model/log_trace.dart:30:15)
+#1      Logger.log (package:adguard_logger/src/logger.dart:217:14)''';
+
+      expect(LogTrace.findVmCallerMember(stackTrace, const []), isNull);
+    });
+
+    test('returns the first frame outside the logger', () {
+      const stackTrace = '''
+#0      new LogTrace.current (package:adguard_logger/src/model/log_trace.dart:30:15)
+#1      Logger.log (package:adguard_logger/src/logger.dart:217:14)
+#2      Foo.load.<load_async_body> (package:app/foo.dart:10:5)
+#3      main (package:app/main.dart:3:3)''';
+
+      expect(LogTrace.findVmCallerMember(stackTrace, const []), 'Foo.load.<async>');
+    });
+  });
+
   group('Logger.log', () {
     test('records the caller of the log call', () async {
       final logger = Logger();

@@ -1,3 +1,4 @@
+import 'package:meta/meta.dart';
 import 'package:stack_trace/stack_trace.dart';
 
 /// Represents a log trace, capturing stack trace information.
@@ -7,6 +8,8 @@ import 'package:stack_trace/stack_trace.dart';
 class LogTrace {
 
   static const _packageName = 'adguard_logger';
+
+  static const _unknownCaller = 'unknown';
 
   static bool get _kIsWeb => const bool.fromEnvironment('dart.library.js_util');
 
@@ -42,11 +45,10 @@ class LogTrace {
   /// Otherwise, only the member name is returned.
   ///
   /// On the Dart VM the member name is found without parsing the whole stack.
-  /// On the web, in the detailed mode, and when the stack has an unknown format,
-  /// the whole stack is parsed with [Trace].
+  /// On the web and in the detailed mode the whole stack is parsed with [Trace].
   static String _parseStackTrace(StackTrace trace, bool detailed, Iterable<String> ignoredTypes) {
     if (!detailed && !_kIsWeb) {
-      final member = _findVmCallerMember(trace.toString(), ignoredTypes);
+      final member = findVmCallerMember(trace.toString(), ignoredTypes);
       if (member != null) {
         return member;
       }
@@ -55,11 +57,16 @@ class LogTrace {
     return _parseFullStackTrace(detailed, ignoredTypes);
   }
 
-  /// Returns the member name of the first relevant frame of a Dart VM [stackTrace],
-  /// or `null` if there is no such frame.
+  /// Returns the member name of the first relevant frame of a Dart VM [stackTrace].
   ///
   /// Reads the stack line by line and stops at the first relevant frame.
-  static String? _findVmCallerMember(String stackTrace, Iterable<String> ignoredTypes) {
+  ///
+  /// Returns `unknown` if the stack has no symbolized frames. This is the case of an app built
+  /// with `--split-debug-info`: the frames have no member names, so the caller cannot be restored.
+  /// Returns `null` if all the frames are skipped, then the whole stack can be parsed with [Trace].
+  @visibleForTesting
+  static String? findVmCallerMember(String stackTrace, Iterable<String> ignoredTypes) {
+    var hasFrames = false;
     var start = 0;
     while (start < stackTrace.length) {
       final newline = stackTrace.indexOf('\n', start);
@@ -70,6 +77,7 @@ class LogTrace {
         continue;
       }
 
+      hasFrames = true;
       final member = match[1]!;
       if (_isLoggerLocation(match[2]!) || _isIgnoredMember(member, ignoredTypes)) {
         continue;
@@ -78,7 +86,7 @@ class LogTrace {
       return member.replaceAll(_asyncBodyRegex, '<async>').replaceAll('<anonymous closure>', '<fn>');
     }
 
-    return null;
+    return hasFrames ? null : _unknownCaller;
   }
 
   static String _parseFullStackTrace(bool detailed, Iterable<String> ignoredTypes) {
