@@ -1,11 +1,11 @@
 ## 1.0.4
 
+* Added the `ignoredTypes` parameter to `LogTrace.current` to skip the frames
+  of logger wrappers.
 * Changed `LogTrace.current` to find the caller on the Dart VM without parsing
   the whole stack.
 * Changed `LogTrace.current` to return `unknown` for stacks without symbols,
   for example in apps built with `--split-debug-info`.
-* Added the `ignoredTypes` parameter to `LogTrace.current` to skip the frames
-  of logger wrappers.
 * Changed `Logger.log` to skip records below `listenableLevel` before
   capturing the trace.
 
