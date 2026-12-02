@@ -18,6 +18,7 @@ class _LoggerWrapper {
 }
 
 void main() {
+  // The caller names are checked on the VM only, the stack format of the web differs.
   group('LogTrace.current', () {
     test('returns the calling function', () {
       expect(_traceFromFunction(), '_traceFromFunction');
@@ -41,7 +42,7 @@ void main() {
         matches(RegExp(r'^_detailedTraceFromFunction \S*adguard_logger_test\.dart \d+:\d+$')),
       );
     });
-  });
+  }, testOn: 'vm');
 
   group('LogTrace.findVmCallerMember', () {
     test('returns unknown for a stack without symbolized frames', () {
@@ -91,7 +92,7 @@ isolate_instructions: 103220000, vm_instructions: 103214000
       await pumpEventQueue();
 
       expect(records.single.trace.toString(), '_logFromFunction');
-    });
+    }, testOn: 'vm');
 
     test('skips records below the listenable level', () async {
       final logger = Logger(listenableLevel: LogLevel.info);
