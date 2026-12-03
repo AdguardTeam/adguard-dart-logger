@@ -197,7 +197,7 @@ class Logger extends BaseLogger {
     Iterable<LoggerExtension<dynamic>> extensions = const [],
   }) {
     _extensions = _initializeExtensions(extensions);
-    logStream = _logStreamController.stream.where((record) => record.level.compareTo(listenableLevel) >= 0);
+    logStream = _logStreamController.stream.where((record) => _isListenable(record.level));
   }
 
   @override
@@ -210,9 +210,9 @@ class Logger extends BaseLogger {
     LogTrace? trace,
     List<String>? additionalTags,
   }) {
-    // Records below the listenable level never reach the log stream,
-    // so skip them before capturing the trace.
-    if (level.compareTo(listenableLevel) < 0) {
+    // The trace is captured below, before the record reaches the filter of [logStream].
+    // Skip the records the filter would drop anyway, so their trace is not captured for nothing.
+    if (!_isListenable(level)) {
       return;
     }
 
@@ -226,6 +226,8 @@ class Logger extends BaseLogger {
       additionalTags: additionalTags,
     ));
   }
+
+  bool _isListenable(LogLevel level) => level.compareTo(listenableLevel) >= 0;
 
   /// Maps logger extensions from an iterable to a [Map] for faster access.
   Map<Object, LoggerExtension<dynamic>> _initializeExtensions(Iterable<LoggerExtension<dynamic>> extensionsIterable) {

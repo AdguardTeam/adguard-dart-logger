@@ -44,6 +44,13 @@ void main() {
     });
   }, testOn: 'vm');
 
+  // The web build must find the caller too: dart2wasm does not define `dart.library.js_util`.
+  group('LogTrace.current on the web', () {
+    test('finds the caller instead of returning unknown', () {
+      expect(LogTrace.current().toString(), isNot('unknown'));
+    });
+  }, testOn: 'browser');
+
   group('LogTrace.findVmCallerMember', () {
     test('returns unknown for a stack without symbolized frames', () {
       const stackTrace = '''
@@ -93,6 +100,17 @@ isolate_instructions: 103220000, vm_instructions: 103214000
 
       expect(records.single.trace.toString(), '_logFromFunction');
     }, testOn: 'vm');
+
+    test('delivers records at the listenable level', () async {
+      final logger = Logger(listenableLevel: LogLevel.info);
+      final records = <LogRecord>[];
+      logger.logStream.listen(records.add);
+
+      _logFromFunction(logger, LogLevel.info);
+      await pumpEventQueue();
+
+      expect(records, hasLength(1));
+    });
 
     test('skips records below the listenable level', () async {
       final logger = Logger(listenableLevel: LogLevel.info);

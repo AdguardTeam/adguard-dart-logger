@@ -11,7 +11,8 @@ class LogTrace {
 
   static const _unknownCaller = 'unknown';
 
-  static bool get _kIsWeb => const bool.fromEnvironment('dart.library.js_util');
+  /// Both dart2js and dart2wasm define `dart.library.js_interop`, `dart.library.js_util` is not defined in dart2wasm.
+  static bool get _kIsWeb => const bool.fromEnvironment('dart.library.js_interop');
 
   /// Matches a Dart VM stack frame, the same way as [Frame.parseVM].
   static final _vmFrameRegex = RegExp(r'^#\d+\s+(\S.*) \((.+?)((?::\d+){0,2})\)$');
