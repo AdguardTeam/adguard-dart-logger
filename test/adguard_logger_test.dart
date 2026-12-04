@@ -1,4 +1,5 @@
 import 'package:adguard_logger/adguard_logger.dart';
+import 'package:adguard_logger/src/util/platform_path_util.dart';
 import 'package:test/test.dart';
 
 String _traceFromFunction() => LogTrace.current().toString();
@@ -44,10 +45,20 @@ void main() {
     });
   }, testOn: 'vm');
 
-  // The web build must find the caller too: dart2wasm does not define `dart.library.js_util`.
+  // On the web the stack is parsed with `Trace`. The VM fast path would return unknown there.
   group('LogTrace.current on the web', () {
-    test('finds the caller instead of returning unknown', () {
-      expect(LogTrace.current().toString(), isNot('unknown'));
+    test('parses the stack with Trace instead of returning unknown', () {
+      final trace = LogTrace.current().toString();
+
+      expect(trace, isNot('unknown'));
+      expect(trace, isNotEmpty);
+    });
+  }, testOn: 'browser');
+
+  // `Platform.pathSeparator` is not supported on the web, dart2wasm throws on access.
+  group('PlatformPathUtil on the web', () {
+    test('returns the slash without touching Platform', () {
+      expect(PlatformPathUtil.platformSeparator, '/');
     });
   }, testOn: 'browser');
 

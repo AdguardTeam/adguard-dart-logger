@@ -1,3 +1,4 @@
+import 'package:adguard_logger/src/util/platform_util.dart';
 import 'package:meta/meta.dart';
 import 'package:stack_trace/stack_trace.dart';
 
@@ -10,9 +11,6 @@ class LogTrace {
   static const _packageName = 'adguard_logger';
 
   static const _unknownCaller = 'unknown';
-
-  /// Both dart2js and dart2wasm define `dart.library.js_interop`, `dart.library.js_util` is not defined in dart2wasm.
-  static bool get _kIsWeb => const bool.fromEnvironment('dart.library.js_interop');
 
   /// Matches a Dart VM stack frame, the same way as [Frame.parseVM].
   static final _vmFrameRegex = RegExp(r'^#\d+\s+(\S.*) \((.+?)((?::\d+){0,2})\)$');
@@ -48,7 +46,7 @@ class LogTrace {
   /// On the Dart VM the member name is found without parsing the whole stack.
   /// On the web and in the detailed mode the whole stack is parsed with [Trace].
   static String _parseStackTrace(StackTrace trace, bool detailed, Iterable<String> ignoredTypes) {
-    if (!detailed && !_kIsWeb) {
+    if (!detailed && !PlatformUtil.isWeb) {
       final member = findVmCallerMember(trace.toString(), ignoredTypes);
       if (member != null) {
         return member;

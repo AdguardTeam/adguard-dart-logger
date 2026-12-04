@@ -8,6 +8,8 @@
   for example in apps built with `--split-debug-info`.
 * Changed `Logger.log` to skip records below `listenableLevel` before
   capturing the trace.
+* Fixed `FileLogAppender` and `RotationFileController` throwing
+  `UnsupportedError` on the web in apps compiled with dart2wasm.
 
 ## 1.0.2
 
