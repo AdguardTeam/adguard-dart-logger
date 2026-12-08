@@ -1,7 +1,7 @@
 import 'dart:io';
 
-abstract class PlatformPathUtil {
-  static bool get _kIsWeb => const bool.fromEnvironment('dart.library.js_util');
+import 'package:adguard_logger/src/util/platform_util.dart';
 
-  static String get platformSeparator => _kIsWeb ? '/' : Platform.pathSeparator;
+abstract class PlatformPathUtil {
+  static String get platformSeparator => PlatformUtil.isWeb ? '/' : Platform.pathSeparator;
 }
